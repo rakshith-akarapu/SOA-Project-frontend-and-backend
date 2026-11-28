@@ -1,7 +1,6 @@
-// During local development, Vite proxies /api to the gateway. This keeps browser
-// requests same-origin and avoids localhost/CORS connectivity failures.
-const defaultApiBaseUrl = import.meta.env.DEV ? "" : "http://localhost:8080";
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || defaultApiBaseUrl).replace(/\/$/, "");
+// During local development, Vite proxies /api to the gateway. In production,
+// leaving VITE_API_BASE_URL unset uses same-origin /api unless overridden.
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 const TOKEN_KEY = "precisionauto.access-token";
 
 export const authStorage = {
@@ -9,6 +8,39 @@ export const authStorage = {
   setToken: (token) => sessionStorage.setItem(TOKEN_KEY, token),
   clear: () => sessionStorage.removeItem(TOKEN_KEY),
 };
+
+export function tokenUser(token) {
+  if (!token || typeof token !== "string") return null;
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+    return {
+      userId: payload.userId ?? null,
+      username: payload.sub || "User",
+      role: payload.role || "CUSTOMER",
+    };
+  } catch {
+    return null;
+  }
+}
+
+function extractErrorMessage(detail, status) {
+  if (status === 403) {
+    return "You are not authorized to perform this action.";
+  }
+  if (!detail) {
+    return `Request failed with status ${status}.`;
+  }
+  try {
+    const parsed = JSON.parse(detail);
+    if (parsed && typeof parsed.message === "string" && parsed.message.trim()) {
+      return parsed.message;
+    }
+  } catch {
+    // Plain text error body
+  }
+  return detail;
+}
 
 export async function apiRequest(path, options = {}) {
   const token = authStorage.getToken();
@@ -23,7 +55,9 @@ export async function apiRequest(path, options = {}) {
     response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
   } catch (cause) {
     const connection = API_BASE_URL || "the local Vite API proxy";
-    const error = new Error(`Unable to reach ${connection}. Check that the API Gateway is running${API_BASE_URL ? " and that VITE_API_BASE_URL is correct" : ""}.`);
+    const error = new Error(
+      `Unable to reach ${connection}. Check that the API Gateway is running${API_BASE_URL ? " and that VITE_API_BASE_URL is correct" : ""}.`,
+    );
     error.cause = cause;
     throw error;
   }
@@ -34,10 +68,7 @@ export async function apiRequest(path, options = {}) {
       authStorage.clear();
       window.dispatchEvent(new Event("precisionauto:unauthorized"));
     }
-    const message = response.status === 403
-      ? "You are not authorized to perform this action."
-      : detail || `Request failed with status ${response.status}.`;
-    const error = new Error(message);
+    const error = new Error(extractErrorMessage(detail, response.status));
     error.status = response.status;
     throw error;
   }
@@ -65,9 +96,16 @@ export function register(credentials) {
 }
 
 export const api = {
+  auth: {
+    me: () => apiRequest("/api/auth/me"),
+  },
   bookings: {
     list: () => apiRequest("/api/bookings"),
     create: (booking) => apiRequest("/api/bookings", { method: "POST", body: JSON.stringify(booking) }),
+    updateStatus: (id, status) => apiRequest(`/api/bookings/${id}/status`, {
+      method: "PUT",
+      body: JSON.stringify({ status }),
+    }),
     remove: (id) => apiRequest(`/api/bookings/${id}`, { method: "DELETE" }),
   },
   centers: {
@@ -88,5 +126,6 @@ export const api = {
   },
   invoices: {
     list: () => apiRequest("/api/billing"),
+    pay: (id) => apiRequest(`/api/billing/${id}/pay`, { method: "PUT" }),
   },
 };

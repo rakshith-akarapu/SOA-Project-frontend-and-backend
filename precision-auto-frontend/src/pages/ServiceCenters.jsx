@@ -28,6 +28,15 @@ export default function ServiceCenters({ canManage = false }) {
       });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!showForm) return;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setShowForm(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showForm]);
   const cities = [...new Set(centers.map((center) => center.city))];
   const filteredCenters = useMemo(() => centers.filter((center) => {
     const text = `${center.name} ${center.city} ${center.address}`.toLowerCase();

@@ -29,6 +29,15 @@ export default function Technicians() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (!showModal) return;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setShowModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showModal]);
+
   const centerNames = useMemo(
     () => new Map(centers.map((center) => [center.id, center.name])),
     [centers],

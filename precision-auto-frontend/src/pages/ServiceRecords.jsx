@@ -20,6 +20,15 @@ export default function ServiceRecords() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (!selectedRecord) return;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setSelectedRecord(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedRecord]);
+
   const term = search.toLowerCase();
   const filteredRecords = records.filter((record) =>
     `${record.id} ${record.bookingId} ${record.vehicleId} ${record.technicianName} ${record.serviceDetails} ${record.serviceDate}`

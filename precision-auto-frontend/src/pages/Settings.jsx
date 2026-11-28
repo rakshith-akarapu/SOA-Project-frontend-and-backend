@@ -1,29 +1,29 @@
-
 import { useState } from "react";
+import { useAuth } from "../context/useAuth";
+
+const PREFS_KEY = "precisionauto.preferences";
+const defaultPrefs = {
+  serviceCenter: "Hyderabad Central",
+  currency: "INR (₹)",
+  emailNotifications: true,
+  bookingAlerts: true,
+  invoiceAlerts: false,
+  compactView: false,
+};
+
+function loadPreferences() {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    return raw ? { ...defaultPrefs, ...JSON.parse(raw) } : defaultPrefs;
+  } catch {
+    return defaultPrefs;
+  }
+}
 
 export default function Settings() {
-  const [profile, setProfile] = useState({
-    name: "Admin User",
-    email: "admin@precisionauto.com",
-    phone: "",
-    role: "System Administrator",
-  });
-
-  const [preferences, setPreferences] = useState({
-    serviceCenter: "Hyderabad Central",
-    currency: "INR (₹)",
-    emailNotifications: true,
-    bookingAlerts: true,
-    invoiceAlerts: false,
-    compactView: false,
-  });
-
+  const { user } = useAuth();
+  const [preferences, setPreferences] = useState(loadPreferences);
   const [savedMessage, setSavedMessage] = useState("");
-
-  function updateProfile(field, value) {
-    setProfile((previous) => ({ ...previous, [field]: value }));
-    setSavedMessage("");
-  }
 
   function updatePreference(field, value) {
     setPreferences((previous) => ({ ...previous, [field]: value }));
@@ -32,9 +32,8 @@ export default function Settings() {
 
   function saveSettings(event) {
     event.preventDefault();
-    setSavedMessage(
-      "Settings updated in this session. They are not yet saved to a backend."
-    );
+    localStorage.setItem(PREFS_KEY, JSON.stringify(preferences));
+    setSavedMessage("Preferences saved to your browser.");
   }
 
   return (
@@ -43,9 +42,7 @@ export default function Settings() {
         <div>
           <p className="eyebrow">WORKSPACE CONFIGURATION</p>
           <h1>Settings</h1>
-          <p className="muted">
-            Manage your administrator profile and application preferences.
-          </p>
+          <p className="muted">View your account details and configure application preferences.</p>
         </div>
       </section>
 
@@ -54,58 +51,33 @@ export default function Settings() {
           <div className="settings-section-heading">
             <div className="settings-section-icon">◉</div>
             <div>
-              <h2>Administrator Profile</h2>
-              <p className="muted">
-                Update the contact details displayed for your account.
-              </p>
+              <h2>Authenticated Account</h2>
+              <p className="muted">Identity loaded from your active session token.</p>
             </div>
           </div>
 
           <div className="settings-profile-preview">
             <div className="settings-avatar">
-              {profile.name.trim().charAt(0).toUpperCase() || "A"}
+              {(user?.username || "U").charAt(0).toUpperCase()}
             </div>
             <div>
-              <strong>{profile.name || "Administrator"}</strong>
-              <span>{profile.role}</span>
+              <strong>{user?.username || "User"}</strong>
+              <span>{user?.role || "CUSTOMER"}</span>
             </div>
           </div>
 
           <div className="settings-form-grid">
             <label>
-              Full Name
-              <input
-                required
-                value={profile.name}
-                onChange={(e) => updateProfile("name", e.target.value)}
-                placeholder="Enter your name"
-              />
+              Username
+              <input value={user?.username || ""} disabled readOnly />
             </label>
-
             <label>
-              Email Address
-              <input
-                required
-                type="email"
-                value={profile.email}
-                onChange={(e) => updateProfile("email", e.target.value)}
-                placeholder="admin@example.com"
-              />
+              User ID
+              <input value={user?.userId ?? "—"} disabled readOnly />
             </label>
-
-            <label>
-              Phone Number
-              <input
-                type="tel"
-                value={profile.phone}
-                onChange={(e) => updateProfile("phone", e.target.value)}
-                placeholder="Enter phone number"
-              />
-            </label>
-
             <label>
               Role
-              <input value={profile.role} disabled readOnly />
+              <input value={user?.role || ""} disabled readOnly />
             </label>
           </div>
         </section>
@@ -115,9 +87,7 @@ export default function Settings() {
             <div className="settings-section-icon">⚙</div>
             <div>
               <h2>Application Preferences</h2>
-              <p className="muted">
-                Choose your default service center and currency.
-              </p>
+              <p className="muted">Choose your default service center and currency.</p>
             </div>
           </div>
 
@@ -126,9 +96,7 @@ export default function Settings() {
               Default Service Center
               <select
                 value={preferences.serviceCenter}
-                onChange={(e) =>
-                  updatePreference("serviceCenter", e.target.value)
-                }
+                onChange={(e) => updatePreference("serviceCenter", e.target.value)}
               >
                 <option>Hyderabad Central</option>
                 <option>Vijayawada Center</option>
@@ -140,9 +108,7 @@ export default function Settings() {
               Currency
               <select
                 value={preferences.currency}
-                onChange={(e) =>
-                  updatePreference("currency", e.target.value)
-                }
+                onChange={(e) => updatePreference("currency", e.target.value)}
               >
                 <option>INR (₹)</option>
                 <option>USD ($)</option>
@@ -156,9 +122,7 @@ export default function Settings() {
             <div className="settings-section-icon">♧</div>
             <div>
               <h2>Notifications</h2>
-              <p className="muted">
-                Choose which alerts you want enabled in this demo.
-              </p>
+              <p className="muted">Choose which alerts you want enabled in this browser.</p>
             </div>
           </div>
 
@@ -171,9 +135,7 @@ export default function Settings() {
               <input
                 type="checkbox"
                 checked={preferences.emailNotifications}
-                onChange={(e) =>
-                  updatePreference("emailNotifications", e.target.checked)
-                }
+                onChange={(e) => updatePreference("emailNotifications", e.target.checked)}
               />
             </label>
 
@@ -185,9 +147,7 @@ export default function Settings() {
               <input
                 type="checkbox"
                 checked={preferences.bookingAlerts}
-                onChange={(e) =>
-                  updatePreference("bookingAlerts", e.target.checked)
-                }
+                onChange={(e) => updatePreference("bookingAlerts", e.target.checked)}
               />
             </label>
 
@@ -199,9 +159,7 @@ export default function Settings() {
               <input
                 type="checkbox"
                 checked={preferences.invoiceAlerts}
-                onChange={(e) =>
-                  updatePreference("invoiceAlerts", e.target.checked)
-                }
+                onChange={(e) => updatePreference("invoiceAlerts", e.target.checked)}
               />
             </label>
 
@@ -213,21 +171,15 @@ export default function Settings() {
               <input
                 type="checkbox"
                 checked={preferences.compactView}
-                onChange={(e) =>
-                  updatePreference("compactView", e.target.checked)
-                }
+                onChange={(e) => updatePreference("compactView", e.target.checked)}
               />
             </label>
           </div>
         </section>
 
         <div className="settings-save-row">
-          <p className="settings-save-message" role="status">
-            {savedMessage}
-          </p>
-          <button type="submit" className="primary-button">
-            Save Preferences
-          </button>
+          <p className="settings-save-message" role="status">{savedMessage}</p>
+          <button type="submit" className="primary-button">Save Preferences</button>
         </div>
       </form>
     </div>
