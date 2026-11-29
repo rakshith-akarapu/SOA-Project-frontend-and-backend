@@ -1,0 +1,130 @@
+services:
+  - type: web
+    name: precisionauto-eureka-server
+    runtime: docker
+    dockerfilePath: ./SOA-BACKEND/eureka-server/Dockerfile
+    dockerContext: ./SOA-BACKEND
+    plan: free
+    envVars:
+      - key: PORT
+        value: 8761
+
+  - type: web
+    name: precisionauto-auth-service
+    runtime: docker
+    dockerfilePath: ./SOA-BACKEND/auth-service/Dockerfile
+    dockerContext: ./SOA-BACKEND
+    plan: free
+    envVars:
+      - key: AUTH_DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_URL
+        sync: false
+      - key: EUREKA_PREFER_IP
+        value: "true"
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+  - type: web
+    name: precisionauto-service-center-service
+    runtime: docker
+    dockerfilePath: ./SOA-BACKEND/service-center-service/Dockerfile
+    dockerContext: ./SOA-BACKEND
+    plan: free
+    envVars:
+      - key: SERVICE_CENTER_DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_URL
+        sync: false
+      - key: EUREKA_PREFER_IP
+        value: "true"
+
+  - type: web
+    name: precisionauto-booking-service
+    runtime: docker
+    dockerfilePath: ./SOA-BACKEND/booking-service/Dockerfile
+    dockerContext: ./SOA-BACKEND
+    plan: free
+    envVars:
+      - key: BOOKING_DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_URL
+        sync: false
+      - key: EUREKA_PREFER_IP
+        value: "true"
+
+  - type: web
+    name: precisionauto-record-service
+    runtime: docker
+    dockerfilePath: ./SOA-BACKEND/record-service/Dockerfile
+    dockerContext: ./SOA-BACKEND
+    plan: free
+    envVars:
+      - key: RECORD_DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_URL
+        sync: false
+      - key: EUREKA_PREFER_IP
+        value: "true"
+
+  - type: web
+    name: precisionauto-billing-service
+    runtime: docker
+    dockerfilePath: ./SOA-BACKEND/billing-service/Dockerfile
+    dockerContext: ./SOA-BACKEND
+    plan: free
+    envVars:
+      - key: BILLING_DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: EUREKA_URL
+        sync: false
+      - key: EUREKA_PREFER_IP
+        value: "true"
+
+  - type: web
+    name: precisionauto-api-gateway
+    runtime: docker
+    dockerfilePath: ./SOA-BACKEND/api-gateway/Dockerfile
+    dockerContext: ./SOA-BACKEND
+    plan: free
+    envVars:
+      - key: EUREKA_URL
+        sync: false
+      - key: EUREKA_PREFER_IP
+        value: "true"
+      - key: FRONTEND_ORIGIN
+        sync: false

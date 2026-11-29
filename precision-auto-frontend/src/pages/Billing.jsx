@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/api";
+import { useAuth } from "../context/useAuth";
 
 export default function Billing() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const [invoices, setInvoices] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -132,7 +135,7 @@ export default function Billing() {
                     <div className="billing-actions">
                       <button className="billing-action-button" onClick={() => setSelectedInvoice(invoice)}>View</button>
                       <button className="billing-action-button" onClick={() => downloadInvoice(invoice)}>Export</button>
-                      {invoice.status !== "PAID" && (
+                      {isAdmin && invoice.status !== "PAID" && (
                         <button
                           className="billing-action-button"
                           disabled={payingId === invoice.id}
@@ -167,7 +170,7 @@ export default function Billing() {
             <div className="billing-total"><span>Total Amount</span><strong>₹{Number(selectedInvoice.amount).toLocaleString("en-IN")}</strong></div>
             <div className="billing-modal-actions">
               <button className="secondary-button" onClick={() => setSelectedInvoice(null)}>Close</button>
-              {selectedInvoice.status !== "PAID" && (
+              {isAdmin && selectedInvoice.status !== "PAID" && (
                 <button
                   className="secondary-button"
                   disabled={payingId === selectedInvoice.id}

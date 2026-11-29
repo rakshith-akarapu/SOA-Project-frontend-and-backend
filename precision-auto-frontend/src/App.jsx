@@ -70,7 +70,7 @@ function AppRoutes() {
         <Route
           path="/invoices"
           element={
-            <RoleRoute roles={["ADMIN"]}>
+            <RoleRoute roles={["ADMIN", "CUSTOMER"]}>
               <Page><Billing /></Page>
             </RoleRoute>
           }

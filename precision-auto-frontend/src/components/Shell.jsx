@@ -8,7 +8,7 @@ const menuItems = [
   ["/service-centers", "Service Centers", "▤", ["ADMIN", "TECHNICIAN", "CUSTOMER"]],
   ["/technicians", "Technicians", "♙", ["ADMIN", "TECHNICIAN"]],
   ["/service-records", "Service Records", "▧", ["ADMIN", "TECHNICIAN"]],
-  ["/invoices", "Invoices", "▤", ["ADMIN"]],
+  ["/invoices", "Invoices", "▤", ["ADMIN", "CUSTOMER"]],
   ["/reports", "Reports", "◔", ["ADMIN", "TECHNICIAN"]],
 ];
 

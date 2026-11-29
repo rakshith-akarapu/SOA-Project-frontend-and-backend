@@ -17,13 +17,13 @@ export default function Dashboard() {
   useEffect(() => {
     let active = true;
     const isAdminOrTech = user.role === "ADMIN" || user.role === "TECHNICIAN";
-    const isAdmin = user.role === "ADMIN";
+    const canViewInvoices = user.role === "ADMIN" || user.role === "CUSTOMER";
 
     Promise.allSettled([
       api.bookings.list(),
       api.centers.list(),
       isAdminOrTech ? api.technicians.list() : Promise.resolve(null),
-      isAdmin ? api.invoices.list() : Promise.resolve(null),
+      canViewInvoices ? api.invoices.list() : Promise.resolve(null),
     ])
       .then(([bookingsRes, centersRes, techniciansRes, invoicesRes]) => {
         if (!active) return;
@@ -37,7 +37,7 @@ export default function Dashboard() {
           technicians: isAdminOrTech && techniciansRes.status === "fulfilled" && Array.isArray(techniciansRes.value)
             ? techniciansRes.value.length
             : null,
-          invoices: isAdmin && invoicesRes.status === "fulfilled" && Array.isArray(invoicesRes.value)
+          invoices: canViewInvoices && invoicesRes.status === "fulfilled" && Array.isArray(invoicesRes.value)
             ? invoicesRes.value.length
             : null,
         });
@@ -131,7 +131,10 @@ export default function Dashboard() {
               <button className="secondary-button" onClick={() => navigate("/invoices")}>Review invoices</button>
             )}
             {user.role === "CUSTOMER" && (
-              <button className="secondary-button" onClick={() => navigate("/service-centers")}>Browse service centers</button>
+              <>
+                <button className="secondary-button" onClick={() => navigate("/invoices")}>View my invoices</button>
+                <button className="secondary-button" onClick={() => navigate("/service-centers")}>Browse service centers</button>
+              </>
             )}
           </div>
         </article>
