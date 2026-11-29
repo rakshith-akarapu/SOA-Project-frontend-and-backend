@@ -5,7 +5,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "billing-service", path = "/api/billing")
+@FeignClient(name = "billing-service", url = "${BILLING_SERVICE_URL:}", path = "/api/billing")
 public interface BillingServiceClient {
 
     @PostMapping
